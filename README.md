@@ -1,4 +1,6 @@
-# Sovereign Obligation Runtime
+# Sovereign Obligation Runtime 
+
+# By Adam James Whitney / Sweet As Hell Designs
 
 **Hardware-Rooted Identity, Bilateral Obligation Contracts, and Non-Destructive Causal State Execution**
 
