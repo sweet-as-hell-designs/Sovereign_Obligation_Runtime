@@ -38,6 +38,7 @@ By anchoring cryptographic authority directly on the **owner's physical hardware
 
 * `sovereign-obligation-runtime-whitepaper.tex` — LaTeX source for the formal architectural white paper.
 * `sovereign-obligation-runtime-whitepaper.pdf` — Compiled PDF edition of the white paper.
+* `Sovereign-digital-identity-full-system-declaration.pdf` - (Adam James Whitney's) non-logged-in Google Search AI Mode Origin Thread 
 * `README.md` — System design specification and contributor obligations.
 
 ---
