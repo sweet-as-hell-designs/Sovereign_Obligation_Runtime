@@ -1,0 +1,124 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    citecolor=blue!60!black
+}
+
+\titleformat{\section}{\large\bfseries\color{blue!40!black}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+\newtheorem{definition}{Definition}
+\newtheorem{principle}{Architectural Principle}
+
+\title{\textbf{Sovereign Obligation Runtimes:}\\
+\large Eliminating Outsourced Control Planes, Static Compilation, and Destructive State Mutation via Hardware-Rooted Causal Graphs}
+\author{Independent Systems Architecture Research}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Conventional enterprise and cloud architectures rely on centralized identity brokers, one-sided tunneled proxies, statically compiled environment bindings, and destructive in-place binary mutation. These patterns introduce asymmetric trust, brittle deployment pipelines, and irreversible state loss. This paper formalizes a \textit{Sovereign Obligation Runtime}: a peer-to-peer, hardware-rooted execution architecture anchored directly on the owner's physical device. By uniting hardware-sealed cryptographic roots (TPM/HSM) with legal and physical-location attestations, bidirectional Linear-Logic obligation contracts, compilation-free content-addressed graph reduction, and append-only Merkle-DAG state accumulation, the runtime eliminates third-party management planes while preserving complete, non-destructive causal lineage.
+\end{abstract}
+
+\section{Introduction \& Critique of Legacy Paradigms}
+Modern distributed applications suffer from four structural pathologies inherited from perimeter-centric and mainframe-era computing:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Outsourced Identity Control Planes:} Systems routinely delegate root authority to external identity providers (IdPs) and DNS registrars. User and service identities exist as rented directory entries rather than sovereign cryptographic keys.
+    \item \textbf{Asymmetric Monolithic Sessions:} Standard authentication mints long-lived bearer tokens or routes traffic through centralized Zero Trust Network Access (ZTNA) proxies. Once authenticated, monolithic connections retain implicit runtime trust while stripping communicating endpoints of mutual accountability.
+    \item \textbf{Static Compilation Coupling:} Traditional toolchains bake tenant identifiers, hostnames, and legacy configuration trees into compiled binaries, requiring full rebuilds when network topologies evolve.
+    \item \textbf{Destructive Binary Execution:} In-place memory mutation overwrites prior state during binary execution, violating information conservation principles (Landauer's limit) and severing verifiable causal provenance.
+\end{enumerate}
+
+\section{Owner-Anchored Sovereign Identity}
+To eliminate external control planes, the root of trust must reside exclusively on the owner's physical hardware rather than a remote directory or untrusted client terminal.
+
+\begin{definition}[Sovereign Hardware Root]
+Let $\mathcal{H}_O$ denote a hardware security module (e.g., TPM 2.0) physically controlled by owner $O$. $\mathcal{H}_O$ generates a non-exportable root keypair $(pk_O, sk_O)$ sealed to platform integrity measurements $\mathcal{P}_O$.
+\end{definition}
+
+Authority is established through a local cryptographic trust triangle:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Legal Identity Binding:} A government-backed verifiable credential $VC_{\text{legal}}$ (e.g., eIDAS 2.0 or ISO/IEC 18013-5 mDL) is cryptographically bound to $pk_O$, proving legal accountability without exposing a persistent global directory handle.
+    \item \textbf{Physical Location Attestation:} Signed hardware proximity and GNSS/timing proofs $A_{\text{loc}}$ anchor execution within permitted spatial bounds.
+    \item \textbf{Ephemeral Terminal Delegation:} Connecting user devices act solely as constrained, just-in-time (JIT) viewports (e.g., sandboxed DOM shells) receiving short-lived, hardware-scoped capabilities rather than persistent administrative custody.
+\end{itemize}
+
+\section{Bilateral Obligation Contracts}
+True zero-trust interaction cannot rely on one-sided authentication. Every connection between two nodes $A$ and $B$ is governed by a symmetric, runtime-evaluated \textit{Obligation Contract} $\mathcal{C}_{A \leftrightarrow B}$.
+
+\subsection{Linear Logic \& Session Types}
+Drawing from Girard's Linear Logic and behavioral Session Types, capabilities and state transitions are treated as consumable linear resources ($\multimap$) rather than infinitely copyable bearer tokens:
+\begin{equation}
+    \mathcal{S}_t \otimes \mathcal{K}_{A \leftrightarrow B} \multimap \mathcal{S}_{t+1} \otimes \mathcal{E}_{t+1}
+\end{equation}
+where $\mathcal{S}_t$ is the current verified state, $\mathcal{K}_{A \leftrightarrow B}$ is a mutually signed capability token, and $\mathcal{E}_{t+1}$ is the resulting immutable event. Neither peer may duplicate, replay, or silently drop an active obligation.
+
+\subsection{Runtime Contract Enforcement}
+Before any payload is processed, both endpoints perform a mutual cryptographic handshake (e.g., Noise Protocol / DIDComm over key-addressed transport) verifying:
+\begin{enumerate}[leftmargin=*]
+    \item Valid signatures over the current shared state hash $H(\mathcal{S}_t)$.
+    \item Active platform integrity ($\mathcal{P}_A, \mathcal{P}_B$) and spatial bounds ($A_{\text{loc}}$).
+    \item Deterministic policy-as-code compliance. If either node violates an obligation mid-stream, the cryptographic ratchet terminates the socket immediately at the transport layer.
+\end{enumerate}
+
+\section{Compilation-Free JIT Graph Execution}
+To eliminate static compilation dependencies and legacy configuration hierarchies, executable logic is decoupled from environment identity.
+
+\begin{principle}[Content-Addressed Evaluation]
+Functions and UI views are addressed strictly by the cryptographic hash of their Abstract Syntax Tree (AST) rather than filesystem paths or compiled host bindings.
+\end{principle}
+
+Runtime execution follows Lafont's \textit{Interaction Nets} and graph reduction:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Identity-Agnostic Binaries:} The host runtime executes as a generic reduction engine. Active keys, peer endpoints, and policy rules are injected into volatile memory from $\mathcal{H}_O$ at runtime.
+    \item \textbf{Local Port Rewriting:} Data nodes and operations interact locally via typed ports. Reduction occurs asynchronously wherever two active ports meet, eliminating central call stacks and ahead-of-time linking.
+    \item \textbf{Just-in-Time DOM Projection:} User interfaces compile dynamically in memory from signed state payloads, leaving zero persistent installation footprint on connecting terminals.
+\end{itemize}
+
+\section{Non-Destructive Causal State Accumulation}
+Rather than mutating memory registers in place—which incurs thermodynamic erasure costs under Landauer's principle ($E \ge k_B T \ln 2$ per erased bit) and destroys auditability—the runtime models computation as reversible, append-only state evolution.
+
+\subsection{Merkle-DAG Causal Ordering}
+Wall-clock synchronization is replaced by Lamport causal ordering over a Merkle Directed Acyclic Graph (Merkle-DAG):
+\begin{equation}
+    v_{n} = \text{Sign}_{A,B}\Big( H(v_{n-1}) \,\|\, \Delta \sigma \,\|\, \text{Proof}(\mathcal{C}_{A \leftrightarrow B}) \Big)
+\end{equation}
+Proposed transitions exist as unfinalized \textit{potential events}. Once co-signed by both obligated peers, an event is appended immutably to the graph. Prior states remain intact and traversable, enabling deterministic state convergence across disconnected peers without centralized coordination.
+
+\begin{table}[h]
+\centering
+\caption{Architectural Comparison}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Dimension} & \textbf{Legacy Cloud / ZTNA} & \textbf{Sovereign Runtime} \\ \midrule
+Identity Root & External IdP / DNS & Owner TPM + Legal/Loc ID \\
+Trust Model & One-sided bearer token & Bilateral linear contract \\
+Transport & Tunneled cloud proxy & Key-addressed P2P mesh \\
+Build Pipeline & Static compiled configs & Content-addressed JIT AST \\
+State Mutation & Destructive in-place & Append-only Merkle-DAG \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+By anchoring cryptographic authority in the owner's physical hardware, enforcing symmetric linear-logic contracts at the network edge, and replacing static compilation and destructive mutation with content-addressed causal graphs, the Sovereign Obligation Runtime restores end-to-end accountability and deterministic, non-destructive state accumulation.
+
+\end{document}
